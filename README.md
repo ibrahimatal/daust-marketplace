@@ -80,6 +80,7 @@ SMTP_FROM="DAUST Marketplace <no-reply@daust.org>"
 **Important:**
 - Set `JWT_SECRET` to a long random string.
 - `ADMIN_EMAIL` (optional): if set, that user is promoted to `admin` automatically when the server starts (after the account exists).
+- `AUTO_VERIFY_EMAILS` (optional, demo): set to `true` to auto-verify new accounts at registration (no verification email/link). Leave unset (or any other value) to keep the normal email-verification flow.
 
 ## 2. Install dependencies
 
@@ -129,6 +130,8 @@ http://localhost:3000/#/verify?token=...
 ```
 
 Copy that link and open it in your browser to verify the account. Then log in.
+
+**Demo option:** set `AUTO_VERIFY_EMAILS=true` in `.env` to skip email verification entirely (new accounts are created already verified, no verification email is sent). Without this variable (or with any other value), behavior is unchanged.
 
 ## 6. Create the first admin
 

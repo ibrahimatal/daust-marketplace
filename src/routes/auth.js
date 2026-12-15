@@ -71,8 +71,9 @@ router.post("/register", async (req, res, next) => {
     }
 
     const passwordHash = await bcrypt.hash(password, 10);
-    const verifyToken = makeToken();
-    const verifyExpires = tokenExpiry();
+    const autoVerify = config.autoVerifyEmails === true;
+    const verifyToken = autoVerify ? null : makeToken();
+    const verifyExpires = autoVerify ? null : tokenExpiry();
 
     let finalRole = role;
     if (config.adminEmail && email === config.adminEmail) {
@@ -81,19 +82,23 @@ router.post("/register", async (req, res, next) => {
 
     db.prepare(
       `INSERT INTO users (full_name, email, password_hash, phone, role, email_verified, verify_token, verify_expires)
-       VALUES (?, ?, ?, ?, ?, 0, ?, ?)`
-    ).run(fullName, email, passwordHash, phone, finalRole, verifyToken, verifyExpires);
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+    ).run(fullName, email, passwordHash, phone, finalRole, autoVerify ? 1 : 0, verifyToken, verifyExpires);
 
-    try {
-      await sendVerificationEmail({ to: email, fullName, token: verifyToken });
-    } catch (mailErr) {
-      console.error("[MAIL] Failed to send verification email:", mailErr.message);
-      console.log("[MAIL] Fallback verification link:");
-      console.log(`${config.appUrl}/#/verify?token=${encodeURIComponent(verifyToken)}`);
+    if (!autoVerify) {
+      try {
+        await sendVerificationEmail({ to: email, fullName, token: verifyToken });
+      } catch (mailErr) {
+        console.error("[MAIL] Failed to send verification email:", mailErr.message);
+        console.log("[MAIL] Fallback verification link:");
+        console.log(`${config.appUrl}/#/verify?token=${encodeURIComponent(verifyToken)}`);
+      }
     }
 
     return res.status(201).json({
-      message: "Account created. Please check your email to verify your account before logging in.",
+      message: autoVerify
+        ? "Account created. You can now log in."
+        : "Account created. Please check your email to verify your account before logging in.",
     });
   } catch (err) {
     next(err);

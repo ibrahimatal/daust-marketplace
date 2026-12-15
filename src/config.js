@@ -17,6 +17,7 @@ const config = {
   appUrl: (process.env.APP_URL || "http://localhost:3000").replace(/\/+$/, ""),
   allowedEmailDomain: (process.env.ALLOWED_EMAIL_DOMAIN || "@daust.org").toLowerCase(),
   adminEmail: (process.env.ADMIN_EMAIL || "").trim().toLowerCase(),
+  autoVerifyEmails: process.env.AUTO_VERIFY_EMAILS === "true",
   smtp: {
     host: process.env.SMTP_HOST || "",
     port: parseInt(process.env.SMTP_PORT || "587", 10),
