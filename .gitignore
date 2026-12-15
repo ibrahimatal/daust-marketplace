@@ -1,0 +1,6 @@
+﻿.env
+node_modules/
+data/
+uploads/
+server_err*.txt
+server_out*.txt
